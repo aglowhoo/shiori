@@ -1,0 +1,73 @@
+{
+  "now": 8640000000,
+  "before": {
+    "bookmarks": [
+      {
+        "row": {
+          "id": "just",
+          "url": "https://example.com/just",
+          "urlKey": "example.com/just",
+          "deletedAt": 6048000000,
+          "memo": "メモ",
+          "createdAt": 10,
+          "updatedAt": 6048000000
+        },
+        "tags": ["x"]
+      },
+      {
+        "row": {
+          "id": "old",
+          "url": "https://example.com/old",
+          "urlKey": "example.com/old",
+          "deletedAt": 6047999999,
+          "title": "題名",
+          "description": "説明",
+          "siteName": "例",
+          "imageUrl": "https://example.com/i",
+          "imageRatio": 1.5,
+          "iconUrl": "https://example.com/c",
+          "siteColor": -1,
+          "memo": "メモ",
+          "sourceUrl": "https://example.com/s",
+          "sourceKey": "example.com/s",
+          "folderId": "f",
+          "titleEdited": true,
+          "createdAt": 10,
+          "updatedAt": 6047999999
+        },
+        "tags": ["x"]
+      },
+      {"row": {"id": "live", "url": "https://example.com/live", "urlKey": "example.com/live", "createdAt": 10, "updatedAt": 1}, "tags": ["x"]}
+    ]
+  },
+  "after": {
+    "bookmarks": [
+      {
+        "row": {
+          "id": "just",
+          "url": "https://example.com/just",
+          "urlKey": "example.com/just",
+          "deletedAt": 6048000000,
+          "memo": "メモ",
+          "createdAt": 10,
+          "updatedAt": 6048000000
+        },
+        "tags": ["x"]
+      },
+      {"row": {"id": "live", "url": "https://example.com/live", "urlKey": "example.com/live", "createdAt": 10, "updatedAt": 1}, "tags": ["x"]},
+      {
+        "row": {
+          "id": "old",
+          "url": "",
+          "urlKey": "",
+          "deletedAt": 6047999999,
+          "folderId": "f",
+          "titleEdited": true,
+          "metaPending": false,
+          "createdAt": 10,
+          "updatedAt": 6047999999
+        }
+      }
+    ]
+  }
+}

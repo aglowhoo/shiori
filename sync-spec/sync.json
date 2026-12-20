@@ -1,0 +1,799 @@
+[
+  {
+    "name": "両方の端末のものが、フォルダとタグごとそろう",
+    "devices": [
+      {
+        "bookmarks": [
+          {
+            "row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "memo": "メモ", "folderId": "f1", "createdAt": 10, "updatedAt": 20},
+            "tags": ["あとで", "読む"]
+          }
+        ],
+        "folders": [{"id": "f1", "name": "読む", "colorIndex": 2, "position": 0, "updatedAt": 20}]
+      },
+      {
+        "bookmarks": [{"row": {"id": "b", "url": "https://example.com/b", "urlKey": "example.com/b", "createdAt": 10, "updatedAt": 30}}],
+        "folders": [{"id": "f2", "name": "f2", "colorIndex": 0, "position": 1, "updatedAt": 30}]
+      }
+    ],
+    "expect": {
+      "bookmarks": [
+        {
+          "row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "memo": "メモ", "folderId": "f1", "createdAt": 10, "updatedAt": 20},
+          "tags": ["あとで", "読む"]
+        },
+        {"row": {"id": "b", "url": "https://example.com/b", "urlKey": "example.com/b", "createdAt": 10, "updatedAt": 30}}
+      ],
+      "folders": [
+        {"id": "f1", "name": "読む", "colorIndex": 2, "position": 0, "updatedAt": 20},
+        {"id": "f2", "name": "f2", "colorIndex": 0, "position": 1, "updatedAt": 30}
+      ]
+    }
+  },
+  {
+    "name": "あとで変えたほうが残る",
+    "devices": [
+      {"bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "title": "先", "createdAt": 10, "updatedAt": 20}}]},
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "title": "あと", "createdAt": 10, "updatedAt": 30}}]
+      }
+    ],
+    "expect": {"bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "title": "あと", "createdAt": 10, "updatedAt": 30}}]}
+  },
+  {
+    "name": "項目ごとには混ぜず、行をまるごと新しいほうにする。タグも入れ替える",
+    "devices": [
+      {
+        "bookmarks": [
+          {
+            "row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "memo": "Aのメモ", "createdAt": 10, "updatedAt": 20},
+            "tags": ["A"]
+          }
+        ]
+      },
+      {
+        "bookmarks": [
+          {
+            "row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "title": "Bの題名", "createdAt": 10, "updatedAt": 30},
+            "tags": ["B"]
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "bookmarks": [
+        {
+          "row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "title": "Bの題名", "createdAt": 10, "updatedAt": 30},
+          "tags": ["B"]
+        }
+      ]
+    }
+  },
+  {
+    "name": "古い編集では、消したものは生き返らない",
+    "devices": [
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "deletedAt": 30, "createdAt": 10, "updatedAt": 30}}]
+      },
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "title": "編集", "createdAt": 10, "updatedAt": 20}}]
+      }
+    ],
+    "expect": {
+      "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "deletedAt": 30, "createdAt": 10, "updatedAt": 30}}]
+    }
+  },
+  {
+    "name": "消したあとで元に戻したら、戻る",
+    "devices": [
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "deletedAt": 20, "createdAt": 10, "updatedAt": 20}}]
+      },
+      {"bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 30}}]}
+    ],
+    "expect": {"bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 30}}]}
+  },
+  {
+    "name": "同じ時刻なら、消したほうより残っているほう",
+    "devices": [
+      {
+        "bookmarks": [
+          {
+            "row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "deletedAt": 20, "memo": "ん", "createdAt": 10, "updatedAt": 20}
+          }
+        ]
+      },
+      {"bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "memo": "あ", "createdAt": 10, "updatedAt": 20}}]}
+    ],
+    "expect": {"bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "memo": "あ", "createdAt": 10, "updatedAt": 20}}]}
+  },
+  {
+    "name": "同じ時刻で中身が違えば、項目を順に比べて大きいほう。URLの次はメモ",
+    "devices": [
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "memo": "あ", "title": "ん", "createdAt": 10, "updatedAt": 20}}]
+      },
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "memo": "い", "title": "あ", "createdAt": 10, "updatedAt": 20}}]
+      }
+    ],
+    "expect": {
+      "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "memo": "い", "title": "あ", "createdAt": 10, "updatedAt": 20}}]
+    }
+  },
+  {
+    "name": "同じ時刻なら、文字の大小はUTF-16で比べる（絵文字より全角の～が大きい）",
+    "devices": [
+      {"bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "memo": "😀", "createdAt": 10, "updatedAt": 20}}]},
+      {"bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "memo": "～", "createdAt": 10, "updatedAt": 20}}]}
+    ],
+    "expect": {"bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "memo": "～", "createdAt": 10, "updatedAt": 20}}]}
+  },
+  {
+    "name": "同じ時刻で、違いがタグだけなら、タグが多いほう",
+    "devices": [
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}, "tags": ["x"]}]
+      },
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}, "tags": ["x", "y"]}]
+      }
+    ],
+    "expect": {
+      "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}, "tags": ["x", "y"]}]
+    }
+  },
+  {
+    "name": "時刻を変えずに入った元のポストは、入っているほうが残る",
+    "devices": [
+      {"bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}]},
+      {
+        "bookmarks": [
+          {
+            "row": {
+              "id": "a",
+              "url": "https://example.com/a",
+              "urlKey": "example.com/a",
+              "sourceUrl": "https://x.com/u/status/1",
+              "sourceKey": "x.com/u/status/1",
+              "createdAt": 10,
+              "updatedAt": 20
+            }
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "bookmarks": [
+        {
+          "row": {
+            "id": "a",
+            "url": "https://example.com/a",
+            "urlKey": "example.com/a",
+            "sourceUrl": "https://x.com/u/status/1",
+            "sourceKey": "x.com/u/status/1",
+            "createdAt": 10,
+            "updatedAt": 20
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "画像の縦横比とmetaPendingは端末ごとに違ってよく、そろえようとして送り合わない",
+    "devices": [
+      {
+        "bookmarks": [
+          {
+            "row": {
+              "id": "a",
+              "url": "https://example.com/a",
+              "urlKey": "example.com/a",
+              "imageUrl": "https://example.com/i.png",
+              "imageRatio": 1.5,
+              "metaPending": false,
+              "createdAt": 10,
+              "updatedAt": 20
+            }
+          }
+        ]
+      },
+      {
+        "bookmarks": [
+          {
+            "row": {
+              "id": "a",
+              "url": "https://example.com/a",
+              "urlKey": "example.com/a",
+              "imageUrl": "https://example.com/i.png",
+              "imageRatio": 0.75,
+              "createdAt": 10,
+              "updatedAt": 20
+            }
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "bookmarks": [
+        {
+          "row": {
+            "id": "a",
+            "url": "https://example.com/a",
+            "urlKey": "example.com/a",
+            "imageUrl": "https://example.com/i.png",
+            "createdAt": 10,
+            "updatedAt": 20
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "消して中身を捨てた行は、同じ時刻の中身が残っている行に勝つ",
+    "devices": [
+      {"bookmarks": [{"row": {"id": "a", "url": "", "urlKey": "", "deletedAt": 20, "createdAt": 10, "updatedAt": 20}}]},
+      {
+        "bookmarks": [
+          {
+            "row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "memo": "メモ", "deletedAt": 20, "createdAt": 10, "updatedAt": 20},
+            "tags": ["x"]
+          }
+        ]
+      }
+    ],
+    "expect": {"bookmarks": [{"row": {"id": "a", "url": "", "urlKey": "", "deletedAt": 20, "createdAt": 10, "updatedAt": 20}}]}
+  },
+  {
+    "name": "同じページは先に保存したほうにまとめ、メモとタグとフォルダを移す",
+    "now": 1000,
+    "devices": [
+      {
+        "bookmarks": [
+          {
+            "row": {"id": "a", "url": "https://example.com/p", "urlKey": "example.com/p", "createdAt": 20, "memo": "Aのメモ", "updatedAt": 20},
+            "tags": ["x"]
+          }
+        ]
+      },
+      {
+        "bookmarks": [
+          {
+            "row": {"id": "b", "url": "https://example.com/p", "urlKey": "example.com/p", "createdAt": 30, "memo": "Bのメモ", "folderId": "f", "updatedAt": 30},
+            "tags": ["y", "x"]
+          }
+        ],
+        "folders": [{"id": "f", "name": "f", "colorIndex": 0, "position": 0, "updatedAt": 15}]
+      }
+    ],
+    "expect": {
+      "bookmarks": [
+        {
+          "row": {
+            "id": "a",
+            "url": "https://example.com/p",
+            "urlKey": "example.com/p",
+            "createdAt": 20,
+            "memo": "Aのメモ\n\nBのメモ",
+            "folderId": "f",
+            "updatedAt": 1000
+          },
+          "tags": ["x", "y"]
+        },
+        {
+          "row": {
+            "id": "b",
+            "url": "https://example.com/p",
+            "urlKey": "example.com/p",
+            "createdAt": 30,
+            "memo": "Bのメモ",
+            "folderId": "f",
+            "deletedAt": 1000,
+            "updatedAt": 1000
+          },
+          "tags": ["y", "x"]
+        }
+      ],
+      "folders": [{"id": "f", "name": "f", "colorIndex": 0, "position": 0, "updatedAt": 15}]
+    }
+  },
+  {
+    "name": "同じページで、どちらもフォルダにあれば、先に保存したほうのフォルダのまま",
+    "now": 1000,
+    "devices": [
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/p", "urlKey": "example.com/p", "createdAt": 20, "folderId": "f", "updatedAt": 20}}],
+        "folders": [
+          {"id": "f", "name": "f", "colorIndex": 0, "position": 0, "updatedAt": 15},
+          {"id": "g", "name": "g", "colorIndex": 0, "position": 1, "updatedAt": 15}
+        ]
+      },
+      {
+        "bookmarks": [{"row": {"id": "b", "url": "https://example.com/p", "urlKey": "example.com/p", "createdAt": 30, "folderId": "g", "updatedAt": 30}}]
+      }
+    ],
+    "expect": {
+      "bookmarks": [
+        {"row": {"id": "a", "url": "https://example.com/p", "urlKey": "example.com/p", "createdAt": 20, "folderId": "f", "updatedAt": 1000}},
+        {
+          "row": {
+            "id": "b",
+            "url": "https://example.com/p",
+            "urlKey": "example.com/p",
+            "createdAt": 30,
+            "folderId": "g",
+            "deletedAt": 1000,
+            "updatedAt": 1000
+          }
+        }
+      ],
+      "folders": [
+        {"id": "f", "name": "f", "colorIndex": 0, "position": 0, "updatedAt": 15},
+        {"id": "g", "name": "g", "colorIndex": 0, "position": 1, "updatedAt": 15}
+      ]
+    }
+  },
+  {
+    "name": "同じページで、保存した時刻も同じなら、idの小さいほうにまとめる",
+    "now": 1000,
+    "devices": [
+      {"bookmarks": [{"row": {"id": "b", "url": "https://example.com/p", "urlKey": "example.com/p", "createdAt": 20, "updatedAt": 20}}]},
+      {"bookmarks": [{"row": {"id": "a", "url": "https://example.com/p", "urlKey": "example.com/p", "createdAt": 20, "updatedAt": 30}}]}
+    ],
+    "expect": {
+      "bookmarks": [
+        {"row": {"id": "a", "url": "https://example.com/p", "urlKey": "example.com/p", "createdAt": 20, "updatedAt": 1000}},
+        {"row": {"id": "b", "url": "https://example.com/p", "urlKey": "example.com/p", "createdAt": 20, "deletedAt": 1000, "updatedAt": 1000}}
+      ]
+    }
+  },
+  {
+    "name": "同じページが3つあれば、保存した順にメモをつなぐ",
+    "idle": [
+      {
+        "bookmarks": [{"row": {"id": "b", "url": "https://example.com/p", "urlKey": "example.com/p", "createdAt": 40, "memo": "3つめ", "updatedAt": 40}}]
+      },
+      {
+        "bookmarks": [{"row": {"id": "c", "url": "https://example.com/p", "urlKey": "example.com/p", "createdAt": 30, "memo": "2つめ", "updatedAt": 30}}]
+      },
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/p", "urlKey": "example.com/p", "createdAt": 20, "memo": "1つめ", "updatedAt": 20}}]
+      }
+    ],
+    "now": 1000,
+    "devices": [{}],
+    "expect": {
+      "bookmarks": [
+        {
+          "row": {"id": "a", "url": "https://example.com/p", "urlKey": "example.com/p", "createdAt": 20, "memo": "1つめ\n\n2つめ\n\n3つめ", "updatedAt": 1000}
+        },
+        {
+          "row": {"id": "b", "url": "https://example.com/p", "urlKey": "example.com/p", "createdAt": 40, "memo": "3つめ", "deletedAt": 1000, "updatedAt": 1000}
+        },
+        {
+          "row": {"id": "c", "url": "https://example.com/p", "urlKey": "example.com/p", "createdAt": 30, "memo": "2つめ", "deletedAt": 1000, "updatedAt": 1000}
+        }
+      ]
+    }
+  },
+  {
+    "name": "消したものとは、同じページでもまとめない",
+    "devices": [
+      {
+        "bookmarks": [
+          {
+            "row": {"id": "a", "url": "https://example.com/p", "urlKey": "example.com/p", "createdAt": 20, "memo": "古い", "deletedAt": 20, "updatedAt": 20}
+          }
+        ]
+      },
+      {"bookmarks": [{"row": {"id": "b", "url": "https://example.com/p", "urlKey": "example.com/p", "createdAt": 30, "updatedAt": 30}}]}
+    ],
+    "expect": {
+      "bookmarks": [
+        {
+          "row": {"id": "a", "url": "https://example.com/p", "urlKey": "example.com/p", "createdAt": 20, "memo": "古い", "deletedAt": 20, "updatedAt": 20}
+        },
+        {"row": {"id": "b", "url": "https://example.com/p", "urlKey": "example.com/p", "createdAt": 30, "updatedAt": 30}}
+      ]
+    }
+  },
+  {
+    "name": "消えたフォルダの中身は、残っている1つ外側へ出す。外側も消えていれば、さらに外側へ",
+    "now": 1000,
+    "devices": [
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "folderId": "in", "createdAt": 10, "updatedAt": 40}}],
+        "folders": [
+          {"id": "top", "name": "top", "colorIndex": 0, "position": 0, "updatedAt": 10},
+          {"id": "mid", "name": "mid", "colorIndex": 0, "position": 0, "updatedAt": 10, "parentId": "top"},
+          {"id": "in", "name": "in", "colorIndex": 0, "position": 0, "updatedAt": 10, "parentId": "mid"}
+        ]
+      },
+      {
+        "folders": [
+          {"id": "mid", "name": "mid", "colorIndex": 0, "position": 0, "updatedAt": 30, "deletedAt": 30, "parentId": "top"},
+          {"id": "in", "name": "in", "colorIndex": 0, "position": 0, "updatedAt": 30, "deletedAt": 30, "parentId": "mid"}
+        ]
+      }
+    ],
+    "expect": {
+      "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "folderId": "top", "createdAt": 10, "updatedAt": 1000}}],
+      "folders": [
+        {"id": "top", "name": "top", "colorIndex": 0, "position": 0, "updatedAt": 10},
+        {"id": "mid", "name": "mid", "colorIndex": 0, "position": 0, "updatedAt": 30, "deletedAt": 30, "parentId": "top"},
+        {"id": "in", "name": "in", "colorIndex": 0, "position": 0, "updatedAt": 30, "deletedAt": 30, "parentId": "mid"}
+      ]
+    }
+  },
+  {
+    "name": "いちばん外側の消えたフォルダにあったものは、未整理に戻る",
+    "now": 1000,
+    "devices": [
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "folderId": "f", "createdAt": 10, "updatedAt": 40}}],
+        "folders": [{"id": "f", "name": "f", "colorIndex": 0, "position": 0, "updatedAt": 10}]
+      },
+      {"folders": [{"id": "f", "name": "f", "colorIndex": 0, "position": 0, "updatedAt": 30, "deletedAt": 30}]}
+    ],
+    "expect": {
+      "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 1000}}],
+      "folders": [{"id": "f", "name": "f", "colorIndex": 0, "position": 0, "updatedAt": 30, "deletedAt": 30}]
+    }
+  },
+  {
+    "name": "まだ届いていないフォルダに入っているものは、そのまま待つ",
+    "devices": [
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "folderId": "x", "createdAt": 10, "updatedAt": 20}}],
+        "folders": [{"id": "g", "name": "g", "colorIndex": 0, "position": 0, "updatedAt": 20, "parentId": "x"}]
+      }
+    ],
+    "expect": {
+      "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "folderId": "x", "createdAt": 10, "updatedAt": 20}}],
+      "folders": [{"id": "g", "name": "g", "colorIndex": 0, "position": 0, "updatedAt": 20, "parentId": "x"}]
+    }
+  },
+  {
+    "name": "消えたフォルダの中のフォルダも、1つ外側へ出す",
+    "now": 1000,
+    "devices": [
+      {
+        "folders": [
+          {"id": "top", "name": "top", "colorIndex": 0, "position": 0, "updatedAt": 10},
+          {"id": "mid", "name": "mid", "colorIndex": 0, "position": 0, "updatedAt": 10, "parentId": "top"},
+          {"id": "in", "name": "in", "colorIndex": 0, "position": 0, "updatedAt": 40, "parentId": "mid"}
+        ]
+      },
+      {"folders": [{"id": "mid", "name": "mid", "colorIndex": 0, "position": 0, "updatedAt": 30, "deletedAt": 30, "parentId": "top"}]}
+    ],
+    "expect": {
+      "folders": [
+        {"id": "top", "name": "top", "colorIndex": 0, "position": 0, "updatedAt": 10},
+        {"id": "mid", "name": "mid", "colorIndex": 0, "position": 0, "updatedAt": 30, "deletedAt": 30, "parentId": "top"},
+        {"id": "in", "name": "in", "colorIndex": 0, "position": 0, "updatedAt": 1000, "parentId": "top"}
+      ]
+    }
+  },
+  {
+    "name": "フォルダの親子が輪になったら、いちばん新しく動かしたフォルダを外す。時刻は変えない",
+    "devices": [
+      {
+        "folders": [
+          {"id": "x", "name": "x", "colorIndex": 0, "position": 0, "updatedAt": 30, "parentId": "y"},
+          {"id": "y", "name": "y", "colorIndex": 0, "position": 0, "updatedAt": 10}
+        ]
+      },
+      {
+        "folders": [
+          {"id": "x", "name": "x", "colorIndex": 0, "position": 0, "updatedAt": 10},
+          {"id": "y", "name": "y", "colorIndex": 0, "position": 0, "updatedAt": 20, "parentId": "x"}
+        ]
+      }
+    ],
+    "expect": {
+      "folders": [
+        {"id": "x", "name": "x", "colorIndex": 0, "position": 0, "updatedAt": 30},
+        {"id": "y", "name": "y", "colorIndex": 0, "position": 0, "updatedAt": 20, "parentId": "x"}
+      ]
+    }
+  },
+  {
+    "name": "輪の中で動かした時刻も同じなら、idの大きいほうを外す",
+    "devices": [
+      {
+        "folders": [
+          {"id": "x", "name": "x", "colorIndex": 0, "position": 0, "updatedAt": 20, "parentId": "y"},
+          {"id": "y", "name": "y", "colorIndex": 0, "position": 0, "updatedAt": 10}
+        ]
+      },
+      {
+        "folders": [
+          {"id": "x", "name": "x", "colorIndex": 0, "position": 0, "updatedAt": 10},
+          {"id": "y", "name": "y", "colorIndex": 0, "position": 0, "updatedAt": 20, "parentId": "x"}
+        ]
+      }
+    ],
+    "expect": {
+      "folders": [
+        {"id": "x", "name": "x", "colorIndex": 0, "position": 0, "updatedAt": 20, "parentId": "y"},
+        {"id": "y", "name": "y", "colorIndex": 0, "position": 0, "updatedAt": 20}
+      ]
+    }
+  },
+  {
+    "name": "消えたフォルダの中身を外へ出したせいで輪になったら、出す前の時刻で比べて外す",
+    "now": 1000,
+    "devices": [
+      {
+        "folders": [
+          {"id": "d", "name": "d", "colorIndex": 0, "position": 0, "updatedAt": 10, "parentId": "y"},
+          {"id": "x", "name": "x", "colorIndex": 0, "position": 0, "updatedAt": 15, "parentId": "d"},
+          {"id": "y", "name": "y", "colorIndex": 0, "position": 0, "updatedAt": 20, "parentId": "x"}
+        ]
+      },
+      {"folders": [{"id": "d", "name": "d", "colorIndex": 0, "position": 0, "updatedAt": 30, "deletedAt": 30, "parentId": "y"}]}
+    ],
+    "expect": {
+      "folders": [
+        {"id": "d", "name": "d", "colorIndex": 0, "position": 0, "updatedAt": 30, "deletedAt": 30, "parentId": "y"},
+        {"id": "x", "name": "x", "colorIndex": 0, "position": 0, "updatedAt": 1000, "parentId": "y"},
+        {"id": "y", "name": "y", "colorIndex": 0, "position": 0, "updatedAt": 20}
+      ]
+    }
+  },
+  {
+    "name": "時計が遅れていて、今が前の時刻より古ければ、前の時刻に1を足す",
+    "now": 1000,
+    "devices": [
+      {
+        "bookmarks": [
+          {"row": {"id": "a", "url": "https://example.com/p", "urlKey": "example.com/p", "memo": "Aのメモ", "createdAt": 20, "updatedAt": 5000}},
+          {"row": {"id": "b", "url": "https://example.com/p", "urlKey": "example.com/p", "memo": "Bのメモ", "createdAt": 30, "updatedAt": 6000}},
+          {"row": {"id": "c", "url": "https://example.com/c", "urlKey": "example.com/c", "folderId": "f", "createdAt": 10, "updatedAt": 7000}}
+        ],
+        "folders": [
+          {"id": "f", "name": "f", "colorIndex": 0, "position": 0, "updatedAt": 8000, "deletedAt": 8000},
+          {"id": "g", "name": "g", "colorIndex": 0, "position": 1, "updatedAt": 9000, "parentId": "f"}
+        ]
+      },
+      {}
+    ],
+    "expect": {
+      "bookmarks": [
+        {"row": {"id": "a", "url": "https://example.com/p", "urlKey": "example.com/p", "memo": "Aのメモ\n\nBのメモ", "createdAt": 20, "updatedAt": 5001}},
+        {"row": {"id": "b", "url": "https://example.com/p", "urlKey": "example.com/p", "memo": "Bのメモ", "createdAt": 30, "updatedAt": 6001, "deletedAt": 1000}},
+        {"row": {"id": "c", "url": "https://example.com/c", "urlKey": "example.com/c", "createdAt": 10, "updatedAt": 7001}}
+      ],
+      "folders": [
+        {"id": "f", "name": "f", "colorIndex": 0, "position": 0, "updatedAt": 8000, "deletedAt": 8000},
+        {"id": "g", "name": "g", "colorIndex": 0, "position": 1, "updatedAt": 9001}
+      ]
+    }
+  },
+  {
+    "name": "まとめて移ったフォルダが消えていれば、続けて外へ出す。1つの行を2回書き換えるので、時刻も2回進む",
+    "now": 1000,
+    "devices": [
+      {
+        "bookmarks": [
+          {"row": {"id": "a", "url": "https://example.com/p", "urlKey": "example.com/p", "createdAt": 20, "updatedAt": 20}},
+          {"row": {"id": "b", "url": "https://example.com/p", "urlKey": "example.com/p", "folderId": "f", "createdAt": 30, "updatedAt": 30}}
+        ],
+        "folders": [{"id": "f", "name": "f", "colorIndex": 0, "position": 0, "updatedAt": 40, "deletedAt": 40}]
+      },
+      {}
+    ],
+    "expect": {
+      "bookmarks": [
+        {"row": {"id": "a", "url": "https://example.com/p", "urlKey": "example.com/p", "createdAt": 20, "updatedAt": 1001}},
+        {"row": {"id": "b", "url": "https://example.com/p", "urlKey": "example.com/p", "folderId": "f", "createdAt": 30, "updatedAt": 1000, "deletedAt": 1000}}
+      ],
+      "folders": [{"id": "f", "name": "f", "colorIndex": 0, "position": 0, "updatedAt": 40, "deletedAt": 40}]
+    }
+  },
+  {
+    "name": "輪から外したフォルダは、しばらく同期していない端末の古いファイルがあっても、外したまま",
+    "idle": [
+      {
+        "folders": [
+          {"id": "x", "name": "x", "colorIndex": 0, "position": 0, "updatedAt": 10},
+          {"id": "y", "name": "y", "colorIndex": 0, "position": 0, "updatedAt": 30, "parentId": "x"}
+        ]
+      }
+    ],
+    "devices": [
+      {
+        "folders": [
+          {"id": "x", "name": "x", "colorIndex": 0, "position": 0, "updatedAt": 20, "parentId": "y"},
+          {"id": "y", "name": "y", "colorIndex": 0, "position": 0, "updatedAt": 30}
+        ]
+      }
+    ],
+    "expect": {
+      "folders": [
+        {"id": "x", "name": "x", "colorIndex": 0, "position": 0, "updatedAt": 20, "parentId": "y"},
+        {"id": "y", "name": "y", "colorIndex": 0, "position": 0, "updatedAt": 30}
+      ]
+    }
+  },
+  {
+    "name": "フォルダの名前が同じ時刻で違えば、大きいほう",
+    "devices": [
+      {"folders": [{"id": "f", "name": "あ", "colorIndex": 5, "position": 0, "updatedAt": 20}]},
+      {"folders": [{"id": "f", "name": "い", "colorIndex": 1, "position": 0, "updatedAt": 20}]}
+    ],
+    "expect": {"folders": [{"id": "f", "name": "い", "colorIndex": 1, "position": 0, "updatedAt": 20}]}
+  },
+  {
+    "name": "同じ時刻なら、消したフォルダより残っているフォルダ",
+    "devices": [
+      {"folders": [{"id": "f", "name": "ん", "colorIndex": 0, "position": 0, "updatedAt": 20, "deletedAt": 20}]},
+      {"folders": [{"id": "f", "name": "あ", "colorIndex": 0, "position": 0, "updatedAt": 20}]}
+    ],
+    "expect": {"folders": [{"id": "f", "name": "あ", "colorIndex": 0, "position": 0, "updatedAt": 20}]}
+  },
+  {
+    "name": "保存した本文が、ほかの端末にも届く",
+    "devices": [
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}],
+        "articles": [{"bookmarkId": "a", "savedAt": 100}]
+      },
+      {"bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}]}
+    ],
+    "expect": {
+      "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}],
+      "articles": [{"bookmarkId": "a", "savedAt": 100}]
+    }
+  },
+  {
+    "name": "本文を両方で保存したら、あとで保存したほう",
+    "devices": [
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}],
+        "articles": [{"bookmarkId": "a", "savedAt": 100}]
+      },
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}],
+        "articles": [{"bookmarkId": "a", "savedAt": 200}]
+      }
+    ],
+    "expect": {
+      "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}],
+      "articles": [{"bookmarkId": "a", "savedAt": 200}]
+    }
+  },
+  {
+    "name": "本文を保存したあとで消したら、消える",
+    "articleFiles": [{"bookmarkId": "a", "savedAt": 100}],
+    "devices": [
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}],
+        "articles": [{"bookmarkId": "a", "savedAt": 100}]
+      },
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}],
+        "articles": [{"bookmarkId": "a", "savedAt": 200, "deleted": true}]
+      }
+    ],
+    "expect": {"bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}]}
+  },
+  {
+    "name": "本文を消したあとで保存し直したら、残る",
+    "devices": [
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}],
+        "articles": [{"bookmarkId": "a", "savedAt": 100, "deleted": true}]
+      },
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}],
+        "articles": [{"bookmarkId": "a", "savedAt": 200}]
+      }
+    ],
+    "expect": {
+      "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}],
+      "articles": [{"bookmarkId": "a", "savedAt": 200}]
+    }
+  },
+  {
+    "name": "本文の保存と削除が同じ時刻なら、保存したほう",
+    "devices": [
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}],
+        "articles": [{"bookmarkId": "a", "savedAt": 100, "deleted": true}]
+      },
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}],
+        "articles": [{"bookmarkId": "a", "savedAt": 100}]
+      }
+    ],
+    "expect": {
+      "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}],
+      "articles": [{"bookmarkId": "a", "savedAt": 100}]
+    }
+  },
+  {
+    "name": "本文を保存したあとでメモを変えても、本文は残る",
+    "devices": [
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}],
+        "articles": [{"bookmarkId": "a", "savedAt": 100}]
+      },
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "memo": "メモ", "createdAt": 10, "updatedAt": 300}}]
+      }
+    ],
+    "expect": {
+      "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "memo": "メモ", "createdAt": 10, "updatedAt": 300}}],
+      "articles": [{"bookmarkId": "a", "savedAt": 100}]
+    }
+  },
+  {
+    "name": "ブックマークを消したら、置き場所の本文も消す",
+    "articleFiles": [{"bookmarkId": "a", "savedAt": 100}],
+    "devices": [
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "deletedAt": 300, "createdAt": 10, "updatedAt": 300}}],
+        "articles": [{"bookmarkId": "a", "savedAt": 100}]
+      },
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}],
+        "articles": [{"bookmarkId": "a", "savedAt": 100}]
+      }
+    ],
+    "expect": {
+      "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "deletedAt": 300, "createdAt": 10, "updatedAt": 300}}]
+    }
+  },
+  {
+    "name": "同じ本文のファイルが2つあれば、新しいほうだけ残す",
+    "articleFiles": [{"bookmarkId": "a", "savedAt": 100}, {"bookmarkId": "a", "savedAt": 200}],
+    "devices": [
+      {
+        "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}],
+        "articles": [{"bookmarkId": "a", "savedAt": 200}]
+      },
+      {"bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}]}
+    ],
+    "expect": {
+      "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}],
+      "articles": [{"bookmarkId": "a", "savedAt": 200}]
+    }
+  },
+  {
+    "name": "本文を持っている端末がもう同期していなくても、2つあるファイルの新しいほうから受け取る",
+    "idle": [{"bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}], "articles": [{"bookmarkId": "a", "savedAt": 200}]}],
+    "articleFiles": [{"bookmarkId": "a", "savedAt": 200}, {"bookmarkId": "a", "savedAt": 100}],
+    "devices": [{"bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}]}],
+    "expect": {
+      "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}],
+      "articles": [{"bookmarkId": "a", "savedAt": 200}]
+    }
+  },
+  {
+    "name": "知らない項目は無視し、省略された項目は既定値で読む",
+    "idle": [
+      {
+        "future": "x",
+        "bookmarks": [
+          {
+            "row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20, "future": 1},
+            "future": [1]
+          }
+        ],
+        "folders": [{"id": "f", "name": "f", "colorIndex": 0, "position": 0, "updatedAt": 20, "future": {"x": 1}}]
+      }
+    ],
+    "devices": [{}],
+    "expect": {
+      "bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}],
+      "folders": [{"id": "f", "name": "f", "colorIndex": 0, "position": 0, "updatedAt": 20}]
+    }
+  },
+  {
+    "name": "新しい形式のファイルがあれば、何も変えずに止まる",
+    "idle": [{"format": 2, "future": "x"}],
+    "devices": [{"bookmarks": [{"row": {"id": "a", "url": "https://example.com/a", "urlKey": "example.com/a", "createdAt": 10, "updatedAt": 20}}]}],
+    "expect": {"error": "newerApp"}
+  }
+]

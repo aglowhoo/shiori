@@ -1,0 +1,6 @@
+<resources>
+    <color name="ground">#E9EFF6</color>
+    <!-- 起動画面の真ん中の栞。地の色に埋もれないよう、明るい配色では濃くする -->
+    <color name="splash_slip">#14213A</color>
+    <color name="icon_background">#14213A</color>
+</resources>
